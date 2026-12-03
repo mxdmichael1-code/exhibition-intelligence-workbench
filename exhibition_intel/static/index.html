@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exhibition Intelligence Workbench</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand-lockup">
+      <div class="brand-mark" aria-hidden="true">EI</div>
+      <div>
+        <p class="eyebrow">Business development intelligence</p>
+        <h1>Exhibition Intelligence Workbench</h1>
+        <p class="subtitle">Turn exhibitor lists into evidence-backed outreach decisions.</p>
+      </div>
+    </div>
+    <div class="status-key"><span class="pulse"></span><span><strong>Observable pipeline</strong>Every source and decision stays inspectable</span></div>
+  </header>
+
+  <main>
+    <section class="control-grid">
+      <article class="panel start-panel">
+        <div class="panel-heading">
+          <div><p class="step">01 · Configure</p><h2>Start intelligence run</h2></div>
+          <button id="demoButton" class="secondary">Load sample</button>
+        </div>
+
+        <div id="manualInput" class="input-panel">
+          <div class="form-grid">
+            <label>Exhibition name
+              <input id="exhibitionName" type="text" placeholder="e.g. Automechanika Shanghai 2026">
+            </label>
+            <label>Year
+              <input id="exhibitionYear" type="number" min="2000" max="2100" value="2026">
+            </label>
+          </div>
+          <label>Industry <span class="optional">Optional</span>
+            <input id="exhibitionIndustry" type="text" placeholder="e.g. Automotive components">
+          </label>
+          <label>Company names <span id="manualCompanyCount" class="field-count">0 companies</span>
+            <textarea id="companyNames" rows="6" placeholder="Enter one company per line&#10;Bosch&#10;CATL&#10;ZF Friedrichshafen"></textarea>
+            <span class="field-help">Up to 1,000 names. Entries are deduplicated automatically and classified into inbound or outbound only after research completes.</span>
+          </label>
+        </div>
+
+        <div class="settings-grid">
+          <label>Provider mode
+            <select id="mode">
+              <option value="demo">Offline demo</option>
+              <option value="mock-live">Mock sources + real Kimi</option>
+              <option value="live">Live research providers</option>
+            </select>
+          </label>
+          <label>Reasoning effort
+            <select id="reasoningEffort">
+              <option value="adaptive">Adaptive · Recommended</option>
+              <option value="low">Low · Faster</option>
+              <option value="high">High · Thorough</option>
+              <option value="max">Max · Deepest</option>
+            </select>
+          </label>
+        </div>
+        <div class="action-row">
+          <p id="formMessage" class="message">Enter an exhibition and at least one company to begin.</p>
+          <button id="runButton" class="primary" disabled>Run intelligence</button>
+        </div>
+      </article>
+
+      <article class="panel run-panel">
+        <div class="panel-heading">
+          <div><p class="step">02 · Monitor</p><h2>Current run</h2></div>
+          <select id="jobSelect" aria-label="Previous runs"><option value="">No runs yet</option></select>
+        </div>
+        <div id="runSummary" class="run-summary empty">Start a run to see live progress.</div>
+        <div class="progress-label"><span>Pipeline completion</span><span id="progressText">0%</span></div>
+        <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+        <div id="stageStrip" class="stage-strip"><span class="subtle">Jobs continue in the background while you inspect results.</span></div>
+        <div class="reasoning-note"><strong>Cost-bounded provider stack</strong><span>Doubao searches, screens, and verifies companies · Kimi prepares finalists.</span></div>
+        <div id="usageSummary" class="usage-summary"><span>Provider usage appears after a live run starts.</span></div>
+        <div id="searchActivity" class="search-activity"><span>Search topics and sources will appear here during a live run.</span></div>
+        <div id="supervisorActivity" class="search-activity"><span>Workflow handoffs and Kimi's targeted interventions will appear here.</span></div>
+      </article>
+    </section>
+
+    <section class="panel results-panel">
+      <div class="panel-heading results-heading">
+        <div><p class="step">03 · Prioritize</p><h2>Inbound &amp; outbound opportunities</h2></div>
+        <div class="results-tools">
+          <button id="exportExcel" class="secondary export-button" disabled title="Available after the selected research run completes">Export editable Excel</button>
+          <input id="companySearch" type="search" placeholder="Search companies" aria-label="Search companies">
+          <select id="decisionFilter" aria-label="Filter company decisions">
+            <option value="all">All companies</option>
+            <option value="contact">Named decision maker found</option>
+            <option value="contact_route">Official contact route available</option>
+            <option value="next_step">Cited next step identified</option>
+            <option value="suggested_step">Suggested Altios follow-up</option>
+            <option value="altios">Altios opening identified</option>
+            <option value="altios_hypothesis">Possible Altios role to validate</option>
+            <option value="whitespace" data-filter-track="foreign_to_china">China entry whitespace</option>
+            <option value="country_gap" data-filter-track="china_to_overseas">Country unresolved</option>
+            <option value="footprint" data-filter-track="china_to_overseas">Existing overseas footprint</option>
+          </select>
+          <span id="companyCount" class="count">0 companies</span>
+        </div>
+      </div>
+      <div class="track-tabs" role="tablist" aria-label="Research track">
+        <button class="track-tab active" data-track="foreign_to_china" role="tab" aria-selected="true">Inbound · Foreign → China</button>
+        <button class="track-tab" data-track="china_to_overseas" role="tab" aria-selected="false">Outbound · China → Overseas</button>
+      </div>
+      <div id="runAuditSummary" class="run-audit-summary"></div>
+      <details class="rubric-panel" id="methodologyPanel">
+        <summary><strong id="methodologyTitle">How inbound evidence is reviewed</strong><span id="methodologySubtitle">Show inbound evidence logic</span></summary>
+        <div class="rubric-grid">
+          <section data-method-track="foreign_to_china">
+            <h3>Inbound direction · foreign → China</h3>
+            <p>The confirmed company country is outside China, and the company is evaluated for entering or expanding in China. Unknown countries remain unclassified.</p>
+          </section>
+          <section data-method-track="china_to_overseas" hidden>
+            <h3>Outbound direction · China → overseas</h3>
+            <p>The confirmed company country is China, and the company is evaluated for a new overseas market-entry or deeper-expansion mandate. Unknown countries remain unclassified.</p>
+          </section>
+          <section>
+            <h3>Relative review order</h3>
+            <p>Companies are ordered against others in the same inbound or outbound list—not against fixed numerical thresholds.</p>
+            <p><strong>What moves a company earlier:</strong> a verified decision maker, cited next step, named market, supported Altios opening, and stronger direct evidence.</p>
+            <p class="rubric-note">The page shows company-specific evidence signs instead of numerical scores or fixed tier labels. Legacy calculation fields remain only in the raw audit trail.</p>
+          </section>
+          <section class="rubric-wide method-process inbound-process" data-method-track="foreign_to_china">
+            <h3>Inbound selection process · foreign → China</h3>
+            <ol>
+              <li><strong>Confirm direction:</strong> only a company confirmed outside China enters the inbound algorithm.</li>
+              <li><strong>Research product fit:</strong> retain up to three cited product opportunities with a China market gap, differentiators, and value-chain fit.</li>
+              <li><strong>Assess China expansion readiness:</strong> identify cited signals such as exhibitions, distributors, e-commerce, local investment, or stated China plans.</li>
+              <li><strong>Verify financial capacity:</strong> use a company-matched reported revenue figure or a defensible cited historical range; unsupported estimates remain a documented gap and do not strengthen the relative review order.</li>
+              <li><strong>Measure China whitespace:</strong> distinguish no presence, distributor/retailer, office, factory, and established operations.</li>
+              <li><strong>Check Altios reach and evidence:</strong> confirm country coverage, source count, first-party evidence, and material gaps.</li>
+              <li><strong>Find the decision maker:</strong> prioritize China/APAC leadership or the senior executive who owns the market-entry decision, with a direct public source.</li>
+              <li><strong>Compare within the list:</strong> order companies by the completeness of contact, next-step, China-opening, Altios-fit, and evidence signals.</li>
+              <li><strong>Verify and shortlist:</strong> independently verify the companies with the clearest decision path; fixed tier thresholds are not used.</li>
+            </ol>
+          </section>
+          <section data-method-track="foreign_to_china">
+            <h3>Inbound evidence signs</h3>
+            <p><strong>Contact:</strong> verified China/APAC decision maker or official fallback channel.</p>
+            <p><strong>Next move:</strong> a cited China entry or expansion action.</p>
+            <p><strong>Opportunity:</strong> product-market fit and remaining China whitespace.</p>
+            <p><strong>Altios role:</strong> market validation, entity setup, partner search, hiring, site selection, or execution support.</p>
+            <p><strong>Evidence:</strong> direct company and market citations, with uncertainties shown separately.</p>
+          </section>
+          <section class="rubric-wide method-process outbound-process" data-method-track="china_to_overseas" hidden>
+            <h3>Outbound selection process · China → overseas</h3>
+            <ol>
+              <li><strong>Confirm direction:</strong> only a company confirmed as Chinese enters the outbound algorithm.</li>
+              <li><strong>Map established markets:</strong> record countries with cited foreign sales, active offices/entities, or operating activities.</li>
+              <li><strong>Map target markets:</strong> record every country named in current strategy, announced next steps, and cited Altios-serviceable needs.</li>
+              <li><strong>Compare market by market:</strong> target country minus established countries becomes a <em>new target market</em>; overlap becomes <em>deeper expansion in an existing market</em>. Existing operations in Country A never erase opportunity in a different Country B.</li>
+              <li><strong>Identify the Altios mandate:</strong> specify the cited need, country, trigger, and relevant service—such as entity setup, partner search, market validation, hiring, site selection, investment, or M&amp;A support.</li>
+              <li><strong>Find the decision maker:</strong> prioritize overseas/international leadership, then the senior executive who owns the next expansion decision.</li>
+              <li><strong>Run a high-recall opportunity audit:</strong> any plausible overseas plan, sale, office, project, partner, launch, or new-market clue remains visible for human judgment even when it is incomplete or does not yet meet the verified-actionability standard.</li>
+              <li><strong>Resolve countries:</strong> when a source only says overseas/global/international, search official locations, annual-report geographic disclosures, foreign entities, partners, projects, registrations, and local hiring. List established, deeper-expansion, and new target markets separately; otherwise label the country unresolved.</li>
+              <li><strong>Apply safeguards:</strong> incomplete evidence cannot automatically become a high priority, but it is routed to AI review instead of being hidden. A mature footprint alone remains a monitor signal unless a new or deeper expansion mandate is found.</li>
+              <li><strong>Compare within the list:</strong> order companies by contact, next-step, target-market, Altios-fit, and evidence completeness—not fixed tiers.</li>
+              <li><strong>Verify and shortlist:</strong> independently verify the companies with the clearest decision path.</li>
+            </ol>
+          </section>
+          <section data-method-track="china_to_overseas" hidden>
+            <h3>Outbound evidence signs</h3>
+            <p><strong>Contact:</strong> verified overseas/international decision maker or senior executive.</p>
+            <p><strong>Next move:</strong> a cited action, timeframe, and destination where available.</p>
+            <p><strong>Market context:</strong> new target markets are separated from existing overseas offices, entities, and sales.</p>
+            <p><strong>Altios opening:</strong> entity setup, partner search, validation, hiring, site selection, investor access, M&amp;A, or local execution.</p>
+            <p><strong>Demand hypothesis:</strong> industry-derived possibilities remain explicitly labelled as hypotheses until company evidence confirms them.</p>
+            <p class="rubric-note">Existing overseas scale is a useful capability signal, but a current next step and serviceable opening are what make the company actionable.</p>
+          </section>
+          <section>
+            <h3>Confidence rules</h3>
+            <p><strong>Company high:</strong> 4+ distinct sources, including the company website, and no more than 1 material gap.</p>
+            <p><strong>Company medium:</strong> 2+ distinct sources and no more than 3 material gaps.</p>
+            <p><strong>Company low:</strong> fewer than 2 sources or more than 3 material gaps.</p>
+            <p><strong>Revenue:</strong> high requires an exact figure with 2+ sources; medium requires an exact figure with 1 source; estimates or no public figure are low.</p>
+            <p><strong>Product opportunity:</strong> high requires 2+ sources and no gap; medium requires 1 source; otherwise low.</p>
+          </section>
+        </div>
+      </details>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Company</th><th>Why it stands out</th><th>Primary contact</th><th>Likely next move</th><th id="opportunityHeader">China / Altios opening</th><th>Evidence</th><th>Research</th></tr></thead>
+          <tbody id="companyRows"><tr><td colspan="7" class="empty-cell">No research results yet.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="workspace-grid">
+      <article class="panel detail-panel" id="detailPanel" tabindex="-1">
+        <div class="panel-heading sticky-heading">
+          <div><p class="step">Evidence inspector</p><h2 id="detailTitle">Select a company</h2></div>
+          <span id="detailStatus" class="badge neutral">Waiting</span>
+        </div>
+        <p class="panel-note">Decision maker, likely next step, overseas or China opportunity, and the evidence behind the recommendation.</p>
+        <div id="decisionBrief" class="decision-brief"></div>
+        <div id="aiAudit" class="ai-audit"></div>
+        <div id="opportunities" class="opportunities"></div>
+        <div id="classificationExplanation" class="classification-explanation"></div>
+        <div id="revenueExplanation" class="revenue-explanation"></div>
+        <div id="artifacts" class="artifacts"><p class="empty-cell">Select a company to inspect its complete research chain.</p></div>
+      </article>
+
+      <details class="panel event-panel trace-panel">
+        <summary class="trace-summary">
+          <span><small>Secondary audit trail</small><strong>Processing trace</strong></span>
+          <span id="eventCount" class="count">0 events</span>
+        </summary>
+        <p class="panel-note">Agent starts, outputs, warnings, and errors for the selected company.</p>
+        <div id="events" class="events"><p class="empty-cell">Select a company to inspect its processing trace.</p></div>
+      </details>
+    </section>
+  </main>
+
+  <footer><span>Exhibition Intelligence Workbench</span><span>Offline demo data is synthetic · Live mode requires provider keys</span></footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

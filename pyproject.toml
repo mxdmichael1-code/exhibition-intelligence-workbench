@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "exhibition-intelligence"
+version = "0.1.0"
+description = "Observable multi-agent exhibition intelligence research pipeline"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+exhibition-intel = "exhibition_intel.cli:main"
+exhibition-intel-web = "exhibition_intel.web:main"
+
+[tool.setuptools.packages.find]
+include = ["exhibition_intel*"]
+
+[tool.setuptools.package-data]
+exhibition_intel = ["static/*"]
+

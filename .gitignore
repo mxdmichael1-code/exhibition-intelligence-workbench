@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.env
+.venv/
+*.db
+*.sqlite3
+.DS_Store
+
+
+# Local credentials, research databases, and generated files
+.env*
+!.env.example
+*.db-*
+*.sqlite*
+*.log
+.pytest_cache/
+outputs/
